@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quote of the day</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Font Awesome for Tweet icon -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+  <div class="quote_box">
+    <h2>QUOTE OF THE DAY</h2>
+    <blockquote id="quote">Loading...</blockquote>
+    <span id="author">Loading...</span>
+    <div>
+      <button id="new-quote">New Quote</button>
+      <button id="tweet"><i class="fa-brands fa-twitter"></i> Tweet</button>
+    </div>
+  </div>
+
+  <script>
+    const quote = document.getElementById("quote");
+    const author = document.getElementById("author");
+    const newQuoteBtn = document.getElementById("new-quote");
+    const tweetBtn = document.getElementById("tweet");
+
+    const localFallback = [
+      { content: "Be yourself; everyone else is already taken.", author: "Oscar Wilde" },
+      { content: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+      { content: "In the middle of every difficulty lies opportunity.", author: "Albert Einstein" },
+      { content: "Do what you can, with what you have, where you are.", author: "Theodore Roosevelt" },
+      { content: "Happiness depends upon ourselves.", author: "Aristotle" }
+    ];
+
+    async function fetchQuote() {
+      // fallback by default
+      let pick = localFallback[Math.floor(Math.random() * localFallback.length)];
+      let q = { text: pick.content, author: pick.author };
+
+      // Try ZenQuotes API
+      try {
+        const res = await fetch("https://zenquotes.io/api/random", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          q = { text: data[0].q, author: data[0].a };
+        }
+      } catch (e) {
+        console.warn("ZenQuotes failed, using fallback:", e);
+      }
+
+      return q;
+    }
+
+    async function showQuote() {
+      const q = await fetchQuote();
+
+      // Reset animation classes
+      quote.classList.remove("animate");
+      author.classList.remove("animate");
+      void quote.offsetWidth; // trick to restart animation
+      void author.offsetWidth;
+
+      // Update text
+      quote.innerText = q.text;
+      author.innerText = `— ${q.author}`;
+
+      // Trigger animation
+      quote.classList.add("animate");
+      author.classList.add("animate");
+    }
+
+    // Events
+    newQuoteBtn.addEventListener("click", showQuote);
+    tweetBtn.addEventListener("click", () => {
+      const tweetText = `${quote.innerText} ${author.innerText}`;
+      const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}`;
+      window.open(tweetUrl, "_blank");
+    });
+
+    // First quote immediately
+    showQuote();
+  </script>
+</body>
+</html>
